@@ -68,8 +68,20 @@ COLUMN_MAP = {
     "User - User Orig. Hire Date": "hire_date",
 }
 
-SAMPLE_DIR = Path(__file__).resolve().parent / "sample_data"
-SAMPLE_CSV = SAMPLE_DIR / "sample_quiz_export.csv"
+APP_DIR = Path(__file__).resolve().parent
+
+
+def resolve_sample_csv() -> Path:
+    for candidate in (
+        APP_DIR / "sample_quiz_export.csv",
+        APP_DIR / "sample_data" / "sample_quiz_export.csv",
+    ):
+        if candidate.exists():
+            return candidate
+    return APP_DIR / "sample_quiz_export.csv"
+
+
+SAMPLE_CSV = resolve_sample_csv()
 PAIR_SIZE = (8.6, 5.4)
 WORKER_COLORS = ["#1F4E79", "#C47A2C", "#2E7D4F", "#8B3A3A", "#5C6B7A", "#3D6B8C", "#A67C52", "#6B4C7A"]
 CHART_ORDER = [
@@ -629,7 +641,11 @@ def main() -> None:
             "the sample CSV. The dashboard will then generate the same charts for the executive report."
         )
         uploaded = st.file_uploader("CSV or Excel file", type=["csv", "xlsx", "xls"])
-        use_sample = st.checkbox("Use sample file", value=uploaded is None)
+        st.caption(
+            "Sample charts load automatically. Upload your own file to replace them. "
+            "Your upload is processed in memory for this session only. This app does not "
+            "save the file, write it to disk, or share it with other users."
+        )
         if SAMPLE_CSV.exists():
             st.download_button(
                 "Download sample CSV",
@@ -662,17 +678,21 @@ def main() -> None:
         passing_score = st.number_input("Passing score (%)", min_value=1.0, max_value=100.0, value=80.0, step=1.0)
         reference_date = datetime.today().date()
 
+    using_sample = uploaded is None
     if uploaded is not None:
         try:
             df = read_upload(uploaded)
         except Exception as exc:
             st.error(f"Could not read the uploaded file: {exc}")
             return
-    elif use_sample and SAMPLE_CSV.exists():
+    elif SAMPLE_CSV.exists():
         df = strip_pii(pd.read_csv(SAMPLE_CSV))
     else:
         st.info("Upload a CSV file to generate the dashboard.")
         return
+
+    if using_sample:
+        st.info("Showing sample data. Upload your own monthly or quarterly export in the sidebar to replace these charts.")
 
     missing = validate_columns(df)
     if missing:
