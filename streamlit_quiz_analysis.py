@@ -125,8 +125,12 @@ def apply_style() -> None:
             opacity: 1 !important;
             width: 2.1rem !important;
             height: 2.1rem !important;
-            color: white !important;
+            color: {NAVY} !important;
             z-index: 1001 !important;
+        }}
+        [data-testid="stHeader"] [data-testid="stExpandSidebarButton"],
+        [data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] {{
+            color: white !important;
         }}
         footer {{ visibility: hidden; }}
         [data-testid="stAppViewContainer"] {{ padding: 0 !important; }}
@@ -145,52 +149,83 @@ def apply_style() -> None:
         }}
         section[data-testid="stSidebar"],
         section[data-testid="stSidebar"] > div {{
-            background: #4B5563;
+            background: #F4F6F8;
+            border-right: 1px solid {LINE};
         }}
-        section[data-testid="stSidebar"] * {{ color: #F4F7FA !important; }}
+        section[data-testid="stSidebar"] * {{ color: {INK} !important; }}
+        section[data-testid="stSidebar"] h3 {{ color: {NAVY} !important; }}
         section[data-testid="stSidebar"] .stButton button,
-        section[data-testid="stSidebar"] .stDownloadButton button {{
-            background: #6B7280;
-            color: white !important;
+        section[data-testid="stSidebar"] .stDownloadButton button,
+        section[data-testid="stSidebar"] .stDownloadButton button * {{
+            background: {NAVY};
+            color: #FFFFFF !important;
             border: 0;
+        }}
+        section[data-testid="stSidebar"] hr {{
+            border-color: {LINE};
+            margin: 0.85rem 0;
+        }}
+        section[data-testid="stSidebar"] code {{
+            background: #E4EAF0 !important;
+            color: {NAVY} !important;
+            padding: 0.05rem 0.3rem;
+            border-radius: 4px;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {{
+            background: {CARD};
+            border: 1px solid {LINE};
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button * {{
+            background: {NAVY} !important;
+            color: white !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stNumberInputContainer"],
+        section[data-testid="stSidebar"] [data-testid="stNumberInputContainer"] > div,
+        section[data-testid="stSidebar"] [data-testid="stNumberInputField"],
+        section[data-testid="stSidebar"] [data-testid="stNumberInputStepDown"],
+        section[data-testid="stSidebar"] [data-testid="stNumberInputStepUp"] {{
+            background: {CARD} !important;
+            color: {INK} !important;
+            border-color: {LINE} !important;
         }}
         h1, h2, h3 {{ color: {NAVY}; }}
         .hero {{
             background: {NAVY};
             color: white;
-            padding: 1.55rem 1.75rem 1.4rem;
+            padding: 1.7rem 1.75rem 1.5rem;
             border-radius: 0;
             margin: 0 -1.75rem 1.35rem -1.75rem;
             width: calc(100% + 3.5rem);
             box-sizing: border-box;
+            text-align: center;
         }}
         .hero h1 {{
             color: white;
             margin: 0;
-            font-size: 1.7rem;
+            font-size: 2.45rem;
             font-weight: 700;
+            line-height: 1.15;
+            text-align: center;
         }}
         .hero p {{
             color: #D7E4F0;
-            margin: 0.3rem 0 0 0;
-            font-size: 0.98rem;
+            margin: 0.45rem auto 0 auto;
+            font-size: 1.05rem;
+            text-align: center;
         }}
-        .hero .hero-note {{
-            color: #C5D5E4;
-            margin: 0.7rem 0 0 0;
-            font-size: 0.92rem;
-            max-width: 100%;
-            line-height: 1.45;
-            overflow-wrap: break-word;
+        @media (max-width: 700px) {{
+            .hero h1 {{ font-size: 1.9rem; }}
         }}
-        .sample-banner {{
-            background: {NAVY};
-            color: #FFFFFF;
-            font-size: 0.98rem;
+        .notice-tile {{
+            background: {CARD};
+            border: 1px solid {LINE};
+            color: {INK};
+            font-size: 0.95rem;
             font-weight: 600;
-            padding: 0.7rem 1rem;
+            padding: 0.75rem 1rem;
             margin: 0 0 0.95rem 0;
-            border: 0;
+            text-align: center;
         }}
         .kpi-strip {{
             display: grid;
@@ -634,7 +669,7 @@ def zip_charts(chart_store: dict) -> bytes:
 
 def main() -> None:
     st.set_page_config(
-        page_title="Monthly Performance Dashboard",
+        page_title="Customer Operations Dashboard",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -644,21 +679,21 @@ def main() -> None:
     st.markdown(
         """
         <div class="hero">
-          <h1>Monthly Performance Dashboard</h1>
+          <h1>Customer Operations Dashboard</h1>
           <p>Automated reporting from ERP, LMS and Compliance Data.</p>
-          <p class="hero-note">Upload your own file to generate similar charts. Your data is processed in memory for this session only. This app does not save the data or share it with other users.</p>
         </div>
         """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="notice-tile">Upload a file to generate charts. Your data is not saved or shared.</div>',
         unsafe_allow_html=True,
     )
 
     with st.sidebar:
         st.subheader("Upload")
-        st.markdown(
-            "Upload quarterly or monthly data here after restructuring it so it matches "
-            "the sample CSV. The dashboard will then generate the same charts for the executive report."
-        )
         uploaded = st.file_uploader("CSV or Excel file", type=["csv", "xlsx", "xls"])
+        st.divider()
         if SAMPLE_CSV.exists():
             st.download_button(
                 "Download sample CSV",
@@ -666,32 +701,27 @@ def main() -> None:
                 file_name="sample_quiz_export.csv",
                 mime="text/csv",
             )
-        st.markdown("**Required file format**")
-        st.markdown(
-            "- Use a **CSV** (comma-separated, UTF-8) or **Excel** (`.xlsx` / `.xls`) file.\n"
-            "- Keep the **same column names** as the sample CSV. Names must match exactly.\n"
-            "- One row per learner per question, same as the sample."
-        )
-        st.markdown("**Required columns**")
-        st.markdown("\n".join(f"- {col}" for col in REQUIRED_COLUMNS))
-        st.markdown("**Required data**")
-        st.markdown(
-            "- User - User ID: unique learner ID\n"
-            "- Attempt Number: 1, 2, 3, or blank if not started\n"
-            "- Transcript Status: Completed, Failed / Past Due, Registered / Past Due, or In Progress / Past Due\n"
-            "- Attempt Score: From 0 to 100, blank if not completed\n"
-            "- Transcript - Passed: Yes or No\n"
-            "- Question: question text\n"
-            "- User Response: Correct or Incorrect\n"
-            "- User Type: any worker type label. Extra types are included automatically."
-        )
-        st.markdown("**Hire date format**")
-        st.markdown("MM/DD/YYYY, for example 03/15/2018. YYYY-MM-DD is also accepted.")
+        st.divider()
         st.subheader("Settings")
         passing_score = st.number_input("Passing score (%)", min_value=1.0, max_value=100.0, value=80.0, step=1.0)
         reference_date = datetime.today().date()
+        st.divider()
+        st.subheader("File format")
+        st.markdown(
+            "Upload a monthly or quarterly export that matches the sample CSV.\n\n"
+            "- Use **CSV** or **Excel** (`.xlsx` / `.xls`).\n"
+            "- Keep the **same column names** as the sample file.\n"
+            "- One row per learner per question.\n"
+            "- Hire dates: **MM/DD/YYYY**, for example 03/15/2018."
+        )
+        st.markdown("**Expected columns**")
+        st.markdown(
+            "- User - User ID\n"
+            "- Attempt Number, Status, Score, and Passed\n"
+            "- Question and Correct / Incorrect response\n"
+            "- User Type and Hire Date"
+        )
 
-    using_sample = uploaded is None
     if uploaded is not None:
         try:
             df = read_upload(uploaded)
@@ -703,12 +733,6 @@ def main() -> None:
     else:
         st.info("Upload a CSV file to generate the dashboard.")
         return
-
-    if using_sample:
-        st.markdown(
-            '<div class="sample-banner">Sample data is shown. Upload a file to replace these charts.</div>',
-            unsafe_allow_html=True,
-        )
 
     missing = validate_columns(df)
     if missing:
