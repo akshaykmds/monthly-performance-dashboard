@@ -23,7 +23,7 @@ The dashboard opens with sample data and charts so the report is visible immedia
 - **Basic KPIs:** enrollment, participation, not completed, passed, and failed.
 - **Participation vs enrollment:** how many assigned learners actually completed an attempt.
 - **Pass vs fail:** share of participants who met the passing score on their latest attempt.
-- **Score distribution:** how latest-attempt scores cluster around the passing threshold.
+- **Score breakdown:** how many people received each score, and whether those scores passed or failed.
 - **Questions missed most often:** the clearest view of areas/knowledge gaps that needs training focus.
 - **Average score by user type:** performance comparison across teammate, contractor, contingent, and any other types in the file.
 - **Enrollment mix:** headcount split by user type.

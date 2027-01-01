@@ -145,12 +145,12 @@ def apply_style() -> None:
         }}
         section[data-testid="stSidebar"],
         section[data-testid="stSidebar"] > div {{
-            background: {NAVY};
+            background: #4B5563;
         }}
         section[data-testid="stSidebar"] * {{ color: #F4F7FA !important; }}
         section[data-testid="stSidebar"] .stButton button,
         section[data-testid="stSidebar"] .stDownloadButton button {{
-            background: #3A6F9A;
+            background: #6B7280;
             color: white !important;
             border: 0;
         }}
@@ -174,6 +174,23 @@ def apply_style() -> None:
             color: #D7E4F0;
             margin: 0.3rem 0 0 0;
             font-size: 0.98rem;
+        }}
+        .hero .hero-note {{
+            color: #C5D5E4;
+            margin: 0.7rem 0 0 0;
+            font-size: 0.92rem;
+            max-width: 100%;
+            line-height: 1.45;
+            overflow-wrap: break-word;
+        }}
+        .sample-banner {{
+            background: {NAVY};
+            color: #FFFFFF;
+            font-size: 0.98rem;
+            font-weight: 600;
+            padding: 0.7rem 1rem;
+            margin: 0 0 0.95rem 0;
+            border: 0;
         }}
         .kpi-strip {{
             display: grid;
@@ -433,7 +450,7 @@ def chart_score_distribution(attempters: pd.DataFrame, passing_score: float):
                 ha="center", va="bottom", fontsize=11, fontweight="bold")
     ax.set_xlabel("Assessment score")
     ax.set_ylabel("Learners")
-    ax.set_title(f"Assessment score counts (n={len(attempters)})")
+    ax.set_title(f"Score breakdown (n={len(attempters)})")
     ax.set_ylim(0, int(counts.max()) + 3 if len(counts) else 5)
     from matplotlib.patches import Patch
     ax.legend(handles=[
@@ -629,6 +646,7 @@ def main() -> None:
         <div class="hero">
           <h1>Monthly Performance Dashboard</h1>
           <p>Automated reporting from ERP, LMS and Compliance Data.</p>
+          <p class="hero-note">Upload your own file to generate similar charts. Your data is processed in memory for this session only. This app does not save the data or share it with other users.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -641,11 +659,6 @@ def main() -> None:
             "the sample CSV. The dashboard will then generate the same charts for the executive report."
         )
         uploaded = st.file_uploader("CSV or Excel file", type=["csv", "xlsx", "xls"])
-        st.caption(
-            "Sample charts load automatically. Upload your own file to replace them. "
-            "Your upload is processed in memory for this session only. This app does not "
-            "save the file, write it to disk, or share it with other users."
-        )
         if SAMPLE_CSV.exists():
             st.download_button(
                 "Download sample CSV",
@@ -692,7 +705,10 @@ def main() -> None:
         return
 
     if using_sample:
-        st.info("Showing sample data. Upload your own monthly or quarterly export in the sidebar to replace these charts.")
+        st.markdown(
+            '<div class="sample-banner">Sample data is shown. Upload a file to replace these charts.</div>',
+            unsafe_allow_html=True,
+        )
 
     missing = validate_columns(df)
     if missing:
@@ -749,8 +765,8 @@ def main() -> None:
                 fig_scores,
                 "08_score_distribution.png",
                 chart_store,
-                "Assessment score counts",
-                "How many participants landed on each latest-attempt score.",
+                "Score breakdown",
+                "How many people received each score. Green bars passed; orange bars did not meet the passing score.",
             )
         else:
             st.warning("No scored attempts in this file.")
